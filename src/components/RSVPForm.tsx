@@ -2,108 +2,85 @@
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { CheckCircle2, XCircle, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import type { Guest } from '@/lib/supabase';
 
 export default function RSVPForm({ guest }: { guest: Guest | { id: string; name: string; status: string } }) {
     const [status, setStatus] = useState<string>(guest.status);
     const [isSubmitting, setIsSubmitting] = useState(false);
-    const [error, setError] = useState('');
+    const [hoveredButton, setHoveredButton] = useState<string | null>(null);
 
     const handleRSVP = async (newStatus: 'attending' | 'declined') => {
         setIsSubmitting(true);
-        setError('');
         try {
-            // In a real scenario we use supabase:
             if (guest.id !== 'mock') {
-                const { error } = await supabase
+                await supabase
                     .from('guests')
                     .update({ status: newStatus, updated_at: new Date().toISOString() })
                     .eq('id', guest.id);
-
-                if (error) throw error;
             } else {
-                // mock delay for demo
-                await new Promise(r => setTimeout(r, 800));
+                await new Promise(r => setTimeout(r, 1200));
             }
             setStatus(newStatus);
         } catch (err: any) {
             console.error(err);
-            setError('Failed to update RSVP. Please try again.');
         } finally {
             setIsSubmitting(false);
         }
     };
 
     return (
-        <div className="mt-8 space-y-4">
-            <h3 className="text-xl font-light text-center text-white/90 mb-6">
-                Will you be joining us?
-            </h3>
-
-            {error && (
-                <p className="text-red-400 text-sm text-center bg-red-400/10 p-2 rounded">{error}</p>
-            )}
+        <div className="w-full mt-4 pt-6 border-t border-white/10">
 
             <AnimatePresence mode="wait">
                 {status === 'pending' ? (
                     <motion.div
-                        key="buttons"
+                        key="actions"
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.95 }}
-                        className="flex flex-col sm:flex-row gap-4 justify-center"
+                        exit={{ opacity: 0, filter: 'blur(10px)' }}
+                        className="flex flex-col sm:flex-row gap-4 justify-center items-center"
                     >
                         <button
                             onClick={() => handleRSVP('attending')}
                             disabled={isSubmitting}
-                            className="relative px-8 py-3 bg-white text-black font-semibold rounded-full overflow-hidden group transition-transform hover:scale-105 active:scale-95 disabled:opacity-50"
+                            className="w-full sm:w-auto px-6 py-2.5 bg-[#D4AF37] hover:bg-[#FBF5E5] text-[#0B0E14] font-sans font-semibold tracking-widest text-xs transition-all duration-300 disabled:opacity-50 flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(212,175,55,0.15)] rounded-sm"
                         >
-                            <div className="absolute inset-0 bg-gradient-to-r from-[#D4AF37] to-[#F2DC99] opacity-0 group-hover:opacity-100 transition-opacity" />
-                            <span className="relative flex items-center justify-center gap-2">
-                                {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin" /> : <CheckCircle2 className="w-5 h-5" />}
-                                Accept Invitation
-                            </span>
+                            {isSubmitting ? <Loader2 className="w-3 h-3 animate-spin text-[#0B0E14]" /> : null}
+                            CONFIRM ATTENDANCE
                         </button>
 
                         <button
                             onClick={() => handleRSVP('declined')}
                             disabled={isSubmitting}
-                            className="px-8 py-3 border border-white/20 text-white font-medium rounded-full hover:bg-white/5 transition-colors hover:border-white/40 disabled:opacity-50"
+                            className="relative w-full sm:w-auto px-6 py-2.5 border border-white/20 hover:border-white/50 transition-colors duration-300 rounded-sm disabled:opacity-50 text-white/60 hover:text-white font-sans text-xs tracking-widest flex items-center justify-center gap-2"
                         >
-                            <span className="flex items-center justify-center gap-2">
-                                <XCircle className="w-5 h-5" />
-                                Regretfully Decline
-                            </span>
+                            {isSubmitting ? <Loader2 className="w-3 h-3 animate-spin" /> : null}
+                            REGRETFULLY DECLINE
                         </button>
                     </motion.div>
                 ) : (
                     <motion.div
-                        key="response"
-                        initial={{ opacity: 0, scale: 0.9 }}
+                        key="confirmed"
+                        initial={{ opacity: 0, scale: 0.95 }}
                         animate={{ opacity: 1, scale: 1 }}
-                        className={`p-6 rounded-2xl text-center backdrop-blur-md ${status === 'attending'
-                                ? 'bg-green-500/10 border border-green-500/20 text-green-100'
-                                : 'bg-white/5 border border-white/10 text-white/70'
-                            }`}
+                        className="text-center"
                     >
                         {status === 'attending' ? (
-                            <div className="space-y-2">
-                                <CheckCircle2 className="w-10 h-10 text-green-400 mx-auto mb-2" />
-                                <h4 className="text-xl font-medium text-white">We look forward to seeing you!</h4>
-                                <p className="text-sm opacity-80">Your spot has been confirmed.</p>
+                            <div className="space-y-3">
+                                <div className="inline-flex items-center justify-center w-12 h-12 rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/10 mb-2">
+                                    <svg className="w-5 h-5 text-[#D4AF37]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                                    </svg>
+                                </div>
+                                <h4 className="font-serif text-xl text-gold-light">Access Granted</h4>
+                                <p className="font-sans text-sm text-white/50 tracking-wide">We eagerly anticipate your arrival.</p>
                             </div>
                         ) : (
-                            <div className="space-y-2">
-                                <h4 className="text-lg font-medium text-white">RSVP Declined</h4>
-                                <p className="text-sm opacity-80">We are sorry you won't be able to make it this time.</p>
-                                <button
-                                    onClick={() => setStatus('pending')}
-                                    className="mt-4 text-xs underline opacity-60 hover:opacity-100 transition-opacity"
-                                >
-                                    Change my response
-                                </button>
+                            <div className="space-y-3 opacity-60">
+                                <h4 className="font-sans tracking-widest text-sm text-white">INVITATION DECLINED</h4>
+                                <p className="font-sans text-xs tracking-wide">Thank you for letting us know.</p>
                             </div>
                         )}
                     </motion.div>
