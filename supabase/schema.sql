@@ -31,3 +31,9 @@ ON guests FOR UPDATE
 TO public 
 USING (true)
 WITH CHECK (true);
+
+-- Allow public insert access (for the admin dashboard demo)
+CREATE POLICY "Allow public insert access to guests" 
+ON guests FOR INSERT 
+TO public 
+WITH CHECK (true);

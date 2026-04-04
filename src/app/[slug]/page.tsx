@@ -84,7 +84,7 @@ export default async function VIPInvitationPage(
                             <p className="font-sans text-[10px] text-[#D4AF37] tracking-[0.2em] mb-2 uppercase">Date & Time</p>
                             <p className="font-sans text-white text-sm">WEDNESDAY</p>
                             <p className="font-serif text-2xl text-white my-1">8 April</p>
-                            <p className="font-sans text-xs text-white/60 tracking-wider">11:00 AM - 6:00 PM</p>
+                            <p className="font-sans text-xs text-white/60 tracking-wider">10:00 AM - 7:30 PM</p>
                         </div>
                         <div>
                             <p className="font-sans text-[10px] text-[#D4AF37] tracking-[0.2em] mb-2 uppercase">Location</p>
